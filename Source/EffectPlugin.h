@@ -32,6 +32,7 @@ public:
     void optionChanged(int iOptionMenu, int iItem);
     void buttonPressed(int iButton);
 
+    // --- Marcus: Echo effects and LPF filters for left and right channels ---
 private:
     static const int kMax = 96000; // 2 seconds of audio at 48 KHz 
     float echoL[kMax] = {};  // the left echo's memory
@@ -39,5 +40,18 @@ private:
     int writeIndex = 0; // where we write next
     LPF filterL; // low pass filter for left channel
     LPF filterR; // low pass filter for right channel
+    //--- Alec: Slice buffer memory ---
+
+    static const int sliceBufferSize = 96000;
+    float capturedSliceLeft[sliceBufferSize] = {};
+    float capturedSliceRight[sliceBufferSize] = {};
+    int sliceLenghtInSamples = 0;
+    int capturePosition = 0;
+    int playbackPosition = 0;
+    bool isCapturingSlice = false;
+    bool hasCapturedSlice = false;
+    // --- Marcus: LFO: where we are in the sine wave ---
+    float lfoPhase = 0.0f;
+
 
 };
