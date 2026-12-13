@@ -7,7 +7,7 @@ static const Colour klangblue(0xFF00AEEF);
 namespace
 {
 constexpr int analysisToolsToggleCommandId = 0x4d594154; // "MYAT"
-constexpr int editorWidth = 400;
+constexpr int editorWidth = 474;
 constexpr int editorHeight = 300;
 constexpr int analysisPanelWidth = 500;
 }

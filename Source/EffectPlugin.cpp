@@ -27,11 +27,12 @@ MyEffect::MyEffect()
     // - controls can be grouped together by adding them to a group { "Group Name", ... }, which can also be sized and positioned manually
 
     parameters = {
-       Group("Glitch", Control::Size(0, 10, 158, 140),  Dial("Slice Length (s)", 0.05f, 1.0f, 0.25f), // repleaced the Toggle with capture lenght by Alec
-        Dial("Dry/Wet" , 0.0f, 1.0f, 0.5f)),
-        Group("Filter", Control::Size(158, 10, 83, 140),
+       Group("Glitch", Control::Size(0, 10, 233, 140),  Dial("Slice Length (s)", 0.05f, 1.0f, 0.25f), // repleaced the Toggle with capture lenght by Alec
+        Dial("Dry/Wet" , 0.0f, 1.0f, 0.5f),
+        Dial("Repeats", 1.0f, 16.0f, 2.0f)),
+        Group("Filter", Control::Size(233, 10, 83, 140),
         Dial("Cutoff (Hz)", 20.0f, 20000.0f, 2000.0f)),
-        Group("Echo", Control::Size(241, 10, 158, 140),
+        Group("Echo", Control::Size(316, 10, 158, 140),
         Dial("Echo Time (s)", 0.01f, 1.0f, 0.25f),
 		Dial("Echo Level", 0.0f, 1.0f, 0.5f)),
         Group("Modulation", Control::Size(0, 155, 158, 140),
@@ -43,9 +44,9 @@ MyEffect::MyEffect()
     };
 
     presets = {
-        { "Clean", { 0.25f, 0.5f, 20000.0f, 0.25f, 0.05f, 1.0f, 0.0f, 1.0f } },
-        { "Dark Echo", { 0.25f, 0.7f, 800.0f, 0.4f, 0.8f, 0.5f, 0.6f, 3.0f } },
-        { "Stutter", { 0.1f, 1.0f, 20000.0f, 0.1f, 0.3f, 4.0f, 0.3f, 6.0 } },
+        { "Clean", { 0.25f, 0.5f, 2.0f, 20000.0f, 0.25f, 0.05f, 1.0f, 0.0f, 1.0f } },
+        { "Dark Echo", { 0.25f, 0.7f, 2.0f, 800.0f, 0.4f, 0.8f, 0.5f, 0.6f, 3.0f } },
+        { "Stutter", { 0.1f, 1.0f, 2.0f, 20000.0f, 0.1f, 0.3f, 4.0f, 0.3f, 6.0 } },
     };
 }
 
@@ -82,12 +83,13 @@ void MyEffect::process(const float** inputBuffers, float** outputBuffers, int nu
     // --- Marcus / Alec ---
           float sliceLength = parameters[0];
           float dryWet = parameters[1];
-          float cutoff = parameters[2];
-          float echoTime = parameters[3];
-          float echoLevel = parameters[4];
-          float lfoRate = parameters[5];
-          float lfoDepth = parameters[6];
-          float drive = parameters[7]; // added by Marcus
+          int repeats = (int)(parameters[2] + 0.5f);
+          float cutoff = parameters[3];
+          float echoTime = parameters[4];
+          float echoLevel = parameters[5];
+          float lfoRate = parameters[6];
+          float lfoDepth = parameters[7];
+          float drive = parameters[8]; // added by Marcus
           float fs = getSampleRate();
 
           // --- Alec: New slice whenever Slice Length changes ---
@@ -98,6 +100,7 @@ void MyEffect::process(const float** inputBuffers, float** outputBuffers, int nu
           if (sliceSamples != sliceLenghtInSamples)
           {
               sliceLenghtInSamples = sliceSamples;
+              repeatCount = 0;
               capturePosition = 0;
               playbackPosition = 0;
               isCapturingSlice = true;
@@ -134,7 +137,18 @@ void MyEffect::process(const float** inputBuffers, float** outputBuffers, int nu
             s0 = capturedSliceLeft[playbackPosition];
             s1 = capturedSliceRight[playbackPosition];
             playbackPosition++;
-            if (playbackPosition >= sliceLenghtInSamples) playbackPosition = 0;
+            if (playbackPosition >= sliceLenghtInSamples)
+            {
+                playbackPosition = 0;
+                repeatCount++;
+                if (repeatCount >= repeats)   // played enough times: grab a fresh slice
+                {
+                    repeatCount = 0;
+                    capturePosition = 0;
+                    isCapturingSlice = true;
+                    hasCapturedSlice = false;
+                }
+            }
         }
         // --- Marcus: Filter ----
         float lfo = sinf(lfoPhase); //-1 to +1
