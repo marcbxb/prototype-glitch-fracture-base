@@ -50,6 +50,8 @@ private:
     int playbackPosition = 0;
     bool isCapturingSlice = false;
     bool hasCapturedSlice = false;
+    // --- Marcus: LFO: where we are in the sine wave ---
+    float lfoPhase = 0.0f;
 
 
 };

@@ -32,13 +32,15 @@ MyEffect::MyEffect()
         Dial("Cutoff", 20.0f, 20000.0f, 2000.0f),
         Dial("Echo Time", 0.01f, 1.0f, 0.25f),
 		Dial("Echo Level", 0.0f, 1.0f, 0.5f),
+        Dial ("LFO Rate", 0.05f, 10.0f, 1.0f), // Hz: sweeps per second
+        Dial ("LFO Depth", 0.0f, 0.9f, 0.0f),
 
     };
 
     presets = {
-        { "Clean", { 0.25f, 0.5f, 20000.0f, 0.25f, 0.05f } },
-        { "Dark Echo", { 0.25f, 0.7f, 800.0f, 0.4f, 0.8f } },
-        { "Stutter", { 0.1f, 1.0f, 20000.0f, 0.1f, 0.3f } },
+        { "Clean", { 0.25f, 0.5f, 20000.0f, 0.25f, 0.05f, 1.0f, 0.0f } },
+        { "Dark Echo", { 0.25f, 0.7f, 800.0f, 0.4f, 0.8f, 0.5f, 0.6f } },
+        { "Stutter", { 0.1f, 1.0f, 20000.0f, 0.1f, 0.3f, 4.0f, 0.3f } },
     };
 }
 
@@ -78,9 +80,9 @@ void MyEffect::process(const float** inputBuffers, float** outputBuffers, int nu
           float cutoff = parameters[2];
           float echoTime = parameters[3];
           float echoLevel = parameters[4];
+          float lfoRate = parameters[5];
+          float lfoDepth = parameters[6];
           float fs = getSampleRate();
-          filterL.setCutoff(cutoff);
-          filterR.setCutoff(cutoff);
 
           // --- Alec: New slice whenever Slice Length changes ---
           int sliceSamples = (int)(sliceLength * fs);
@@ -129,9 +131,18 @@ void MyEffect::process(const float** inputBuffers, float** outputBuffers, int nu
             if (playbackPosition >= sliceLenghtInSamples) playbackPosition = 0;
         }
         // --- Marcus: Filter ----
-        float f0 = filterL.tick(s0); // --- Left, filtered
-        float f1 = filterR.tick(s1); // --- Right, filtered
+        float lfo = sinf(lfoPhase); //-1 to +1
+        lfoPhase += 2.0f * 3.14159265f * lfoRate / fs; // move along the wave
+        if (lfoPhase > 2.0f * 3.14159265f) lfoPhase -= 2.0f * 3.14159265f; // wrap
 
+        float modCutoff = cutoff * (1.0f + lfoDepth * lfo); // sweep around the Cutoff
+        if (modCutoff < 20.0f) modCutoff = 20.0f;
+        if (modCutoff > 0.45f * fs) modCutoff = 0.45f * fs; // stay safe belof half the sample rate
+        filterL.setCutoff(modCutoff);
+        filterR.setCutoff(modCutoff);
+
+        float f0 = filterL.tick(s0); // --- left filtered
+        float f1 = filterR.tick(s1); // --- right filtered
 
         int delaySamples = fs * echoTime; // 1. seconds -> samples
         int readIndex = writeIndex - delaySamples; 
