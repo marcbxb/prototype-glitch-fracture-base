@@ -27,7 +27,7 @@ MyEffect::MyEffect()
     // - controls can be grouped together by adding them to a group { "Group Name", ... }, which can also be sized and positioned manually
 
     parameters = {
-        Toggle("Capture", false), Dial("Slice Length", 0.05f, 1.0f, 0.25f),
+        Dial("Slice Length", 0.05f, 1.0f, 0.25f), // repleaced the Toggle with capture lenght by Alec
         Dial("Dry/Wet" , 0.0f, 1.0f, 0.5f),
         Dial("Cutoff", 20.0f, 20000.0f, 2000.0f),
         Dial("Echo Time", 0.01f, 1.0f, 0.25f),
@@ -36,9 +36,9 @@ MyEffect::MyEffect()
     };
 
     presets = {
-        { "Clean", { 0, 0.25f, 0.5f, 20000.0f, 0.25f, 0.05f } },
-        { "Dark Echo", { 0, 0.25f, 0.7f, 800.0f, 0.4f, 0.8f } },
-        { "Stutter", { 1, 0.1f, 1.0f, 20000.0f, 0.1f, 0.3f } },
+        { "Clean", { 0.25f, 0.5f, 20000.0f, 0.25f, 0.05f } },
+        { "Dark Echo", { 0.25f, 0.7f, 800.0f, 0.4f, 0.8f } },
+        { "Stutter", { 0.1f, 1.0f, 20000.0f, 0.1f, 0.3f } },
     };
 }
 
@@ -72,16 +72,30 @@ void MyEffect::process(const float** inputBuffers, float** outputBuffers, int nu
 {
     const float* input[2]  = { inputBuffers[0],  inputBuffers[1] };
           float* output[2] = { outputBuffers[0], outputBuffers[1] };
-    
-          bool capture = parameters[0] > 0.5f;
-          float sliceLength = parameters[1];
-          float dryWet = parameters[2];
-          float cutoff = parameters[3];
-          float echoTime = parameters[4];
-          float echoLevel = parameters[5];
+    // --- Marcus / Alec ---
+          float sliceLength = parameters[0];
+          float dryWet = parameters[1];
+          float cutoff = parameters[2];
+          float echoTime = parameters[3];
+          float echoLevel = parameters[4];
           float fs = getSampleRate();
           filterL.setCutoff(cutoff);
           filterR.setCutoff(cutoff);
+
+          // --- Alec: New slice whenever Slice Length changes ---
+          int sliceSamples = (int)(sliceLength * fs);
+          if (sliceSamples < 1) sliceSamples = 1; 
+          if (sliceSamples > sliceBufferSize) sliceSamples = sliceBufferSize;
+
+          if (sliceSamples != sliceLenghtInSamples)
+          {
+              sliceLenghtInSamples = sliceSamples;
+              capturePosition = 0;
+              playbackPosition = 0;
+              isCapturingSlice = true;
+              hasCapturedSlice = false;
+
+          }
     
     while(numSamples--)
     {
@@ -89,21 +103,51 @@ void MyEffect::process(const float** inputBuffers, float** outputBuffers, int nu
         float   in0 = *input[0]++,    in1 = *input[1]++; 
         float &out0 = *output[0]++, &out1 = *output[1]++;
         
-        // Add your effect processing here
-		float f0 = filterL.tick(in0);  // left, filtered
-		float f1 = filterR.tick(in1);  // right, filtered
+        // --- Alec: capture the slice ---
+        bool capturingNow = isCapturingSlice; 
+        if (capturingNow)
+        {
+            capturedSliceLeft[capturePosition] = in0;
+            capturedSliceRight[capturePosition] = in1;
+            capturePosition++;
+            if (capturePosition >= sliceLenghtInSamples)
+            {
+                isCapturingSlice = false;
+                hasCapturedSlice = true;
+                playbackPosition = 0;
+            }
+        }
+        
+        // --- Alec: playback the slice ---
+        float s0 = in0;
+        float s1 = in1;
+        if (!capturingNow && hasCapturedSlice)
+        {
+            s0 = capturedSliceLeft[playbackPosition];
+            s1 = capturedSliceRight[playbackPosition];
+            playbackPosition++;
+            if (playbackPosition >= sliceLenghtInSamples) playbackPosition = 0;
+        }
+        // --- Marcus: Filter ----
+        float f0 = filterL.tick(s0); // --- Left, filtered
+        float f1 = filterR.tick(s1); // --- Right, filtered
+
 
         int delaySamples = fs * echoTime; // 1. seconds -> samples
         int readIndex = writeIndex - delaySamples; 
         if (readIndex < 0) readIndex += kMax; // 2. wrap -> around
         float delayed = echoL[readIndex];
         echoL[writeIndex] = f0; // 3. what do we store ? - left
-        out0 = f0 + delayed * echoLevel; // 4. original + quiet echo - left
+        float wet0 = f0 + delayed * echoLevel; // 4. original + quiet echo - left
        
         
         float delayedR = echoR[readIndex]; // right
         echoR[writeIndex] = f1; // right
-        out1 = f1 + delayedR * echoLevel; // right
+        float wet1 = f1 + delayedR * echoLevel; // right
+        // --- Alec: Dry/Wet Mix ---
+        out0 = in0 * (1.0f - dryWet) + wet0 * dryWet;
+        out1 = in1 * (1.0f - dryWet) + wet1 * dryWet;
+
         writeIndex++;
         if (writeIndex >= kMax) writeIndex = 0; // 5. when do we loop?
     }
