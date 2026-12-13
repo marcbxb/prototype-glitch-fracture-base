@@ -48,6 +48,7 @@ private:
     int sliceLenghtInSamples = 0;
     int capturePosition = 0;
     int playbackPosition = 0;
+    int repeatCount = 0;
     bool isCapturingSlice = false;
     bool hasCapturedSlice = false;
     // --- Marcus: LFO: where we are in the sine wave ---
