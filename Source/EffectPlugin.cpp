@@ -27,20 +27,25 @@ MyEffect::MyEffect()
     // - controls can be grouped together by adding them to a group { "Group Name", ... }, which can also be sized and positioned manually
 
     parameters = {
-        Dial("Slice Length", 0.05f, 1.0f, 0.25f), // repleaced the Toggle with capture lenght by Alec
-        Dial("Dry/Wet" , 0.0f, 1.0f, 0.5f),
-        Dial("Cutoff", 20.0f, 20000.0f, 2000.0f),
-        Dial("Echo Time", 0.01f, 1.0f, 0.25f),
-		Dial("Echo Level", 0.0f, 1.0f, 0.5f),
-        Dial ("LFO Rate", 0.05f, 10.0f, 1.0f), // Hz: sweeps per second
-        Dial ("LFO Depth", 0.0f, 0.9f, 0.0f),
+       Group("Glitch", Control::Size(0, 10, 158, 140),  Dial("Slice Length (s)", 0.05f, 1.0f, 0.25f), // repleaced the Toggle with capture lenght by Alec
+        Dial("Dry/Wet" , 0.0f, 1.0f, 0.5f)),
+        Group("Filter", Control::Size(158, 10, 83, 140),
+        Dial("Cutoff (Hz)", 20.0f, 20000.0f, 2000.0f)),
+        Group("Echo", Control::Size(241, 10, 158, 140),
+        Dial("Echo Time (s)", 0.01f, 1.0f, 0.25f),
+		Dial("Echo Level", 0.0f, 1.0f, 0.5f)),
+        Group("Modulation", Control::Size(0, 155, 158, 140),
+        Dial ("LFO Rate (Hz)", 0.05f, 10.0f, 1.0f), // Hz: sweeps per second by Marcus
+        Dial ("LFO Depth", 0.0f, 0.9f, 0.0f)),
+        Group("Distortion", Control::Size(158, 155, 83, 140),
+        Dial ("Drive", 1.0f, 10.0f, 1.0f)), // added by Marcu), // 1 = clean, 10 = heavy saturation
 
     };
 
     presets = {
-        { "Clean", { 0.25f, 0.5f, 20000.0f, 0.25f, 0.05f, 1.0f, 0.0f } },
-        { "Dark Echo", { 0.25f, 0.7f, 800.0f, 0.4f, 0.8f, 0.5f, 0.6f } },
-        { "Stutter", { 0.1f, 1.0f, 20000.0f, 0.1f, 0.3f, 4.0f, 0.3f } },
+        { "Clean", { 0.25f, 0.5f, 20000.0f, 0.25f, 0.05f, 1.0f, 0.0f, 1.0f } },
+        { "Dark Echo", { 0.25f, 0.7f, 800.0f, 0.4f, 0.8f, 0.5f, 0.6f, 3.0f } },
+        { "Stutter", { 0.1f, 1.0f, 20000.0f, 0.1f, 0.3f, 4.0f, 0.3f, 6.0 } },
     };
 }
 
@@ -82,6 +87,7 @@ void MyEffect::process(const float** inputBuffers, float** outputBuffers, int nu
           float echoLevel = parameters[4];
           float lfoRate = parameters[5];
           float lfoDepth = parameters[6];
+          float drive = parameters[7]; // added by Marcus
           float fs = getSampleRate();
 
           // --- Alec: New slice whenever Slice Length changes ---
@@ -143,6 +149,9 @@ void MyEffect::process(const float** inputBuffers, float** outputBuffers, int nu
 
         float f0 = filterL.tick(s0); // --- left filtered
         float f1 = filterR.tick(s1); // --- right filtered
+        // --- Marcus: Distortion: soft clip saturation ---
+        f0 = tanhf(f0 * drive) / tanhf(drive); // left
+        f1 = tanhf(f1 * drive) / tanhf(drive); // right
 
         int delaySamples = fs * echoTime; // 1. seconds -> samples
         int readIndex = writeIndex - delaySamples; 
