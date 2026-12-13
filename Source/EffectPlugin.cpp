@@ -27,26 +27,29 @@ MyEffect::MyEffect()
     // - controls can be grouped together by adding them to a group { "Group Name", ... }, which can also be sized and positioned manually
 
     parameters = {
-       Group("Glitch", Control::Size(0, 10, 233, 140),  Dial("Slice Length (s)", 0.05f, 1.0f, 0.25f), // repleaced the Toggle with capture lenght by Alec
-        Dial("Dry/Wet" , 0.0f, 1.0f, 0.5f),
-        Dial("Repeats", 1.0f, 16.0f, 2.0f)),
-        Group("Filter", Control::Size(233, 10, 83, 140),
-        Dial("Cutoff (Hz)", 20.0f, 20000.0f, 2000.0f)),
-        Group("Echo", Control::Size(316, 10, 158, 140),
+       Group("Glitch", Control::Size(0, 10, 233, 140),  Dial("Slice Length (s)", 0.05f, 1.0f, 0.25f), // Alec
+        Dial("Dry/Wet" , 0.0f, 1.0f, 0.5f), // Alec
+        Dial("Repeats", 1.0f, 16.0f, 2.0f)), // Alec
+        Group("Filter", Control::Size(233, 10, 233, 140),
+        Dial("Cutoff (Hz)", 20.0f, 20000.0f, 2000.0f), // Marcus
+        Menu("Type", "Low-Pass", "High-Pass", "Band-Pass"), // Marcus
+        Dial("Reso", 0.707f, 5.0f, 0.707f)), // Marcus
+
+        Group("Echo", Control::Size(0, 155, 158, 140), // Marcus
         Dial("Echo Time (s)", 0.01f, 1.0f, 0.25f),
 		Dial("Echo Level", 0.0f, 1.0f, 0.5f)),
-        Group("Modulation", Control::Size(0, 155, 158, 140),
+        Group("Modulation", Control::Size(158, 155, 158, 140),
         Dial ("LFO Rate (Hz)", 0.05f, 10.0f, 1.0f), // Hz: sweeps per second by Marcus
         Dial ("LFO Depth", 0.0f, 0.9f, 0.0f)),
-        Group("Distortion", Control::Size(158, 155, 83, 140),
+        Group("Distortion", Control::Size(316, 155, 83, 140),
         Dial ("Drive", 1.0f, 10.0f, 1.0f)), // added by Marcu), // 1 = clean, 10 = heavy saturation
 
     };
 
     presets = {
-        { "Clean", { 0.25f, 0.5f, 2.0f, 20000.0f, 0.25f, 0.05f, 1.0f, 0.0f, 1.0f } },
-        { "Dark Echo", { 0.25f, 0.7f, 2.0f, 800.0f, 0.4f, 0.8f, 0.5f, 0.6f, 3.0f } },
-        { "Stutter", { 0.1f, 1.0f, 2.0f, 20000.0f, 0.1f, 0.3f, 4.0f, 0.3f, 6.0 } },
+        { "Clean", { 0.25f, 0.5f, 2.0f, 20000.0f, 0.0f, 0.707f, 0.25f, 0.05f, 1.0f, 0.0f, 1.0f } },
+        { "Dark Echo", { 0.25f, 0.7f, 2.0f, 800.0f, 0.0f, 2.2f, 0.4f, 0.8f, 0.5f, 0.6f, 3.0f } },
+        { "Stutter", { 0.1f, 1.0f, 2.0f, 20000.0f, 0.0f, 0.707f, 0.1f, 0.3f, 4.0f, 0.3f, 6.0 } },
     };
 }
 
@@ -81,15 +84,17 @@ void MyEffect::process(const float** inputBuffers, float** outputBuffers, int nu
     const float* input[2]  = { inputBuffers[0],  inputBuffers[1] };
           float* output[2] = { outputBuffers[0], outputBuffers[1] };
     // --- Marcus / Alec ---
-          float sliceLength = parameters[0];
-          float dryWet = parameters[1];
-          int repeats = (int)(parameters[2] + 0.5f);
-          float cutoff = parameters[3];
-          float echoTime = parameters[4];
-          float echoLevel = parameters[5];
-          float lfoRate = parameters[6];
-          float lfoDepth = parameters[7];
-          float drive = parameters[8]; // added by Marcus
+          float sliceLength =   parameters[0]; // Alec
+          float dryWet =        parameters[1]; // Alec
+          int repeats = (int)   (parameters[2] + 0.5f); // Alec
+          float cutoff =        parameters[3]; // Marcus
+          int filterType = (int)parameters[4]; // Marcus - 0 LP, 1 HP, 2 BP
+          float reso =          parameters[5]; // Marcus
+          float echoTime =      parameters[6]; // Marcus
+          float echoLevel = parameters[7]; // Marcus
+          float lfoRate = parameters[8]; // Marcus
+          float lfoDepth = parameters[9]; // Marcus
+          float drive = parameters[10]; // added by Marcus
           float fs = getSampleRate();
 
           // --- Alec: New slice whenever Slice Length changes ---
@@ -158,8 +163,8 @@ void MyEffect::process(const float** inputBuffers, float** outputBuffers, int nu
         float modCutoff = cutoff * (1.0f + lfoDepth * lfo); // sweep around the Cutoff
         if (modCutoff < 20.0f) modCutoff = 20.0f;
         if (modCutoff > 0.45f * fs) modCutoff = 0.45f * fs; // stay safe belof half the sample rate
-        filterL.setCutoff(modCutoff);
-        filterR.setCutoff(modCutoff);
+        filterL.set(filterType, modCutoff, reso, fs);
+        filterR.set(filterType, modCutoff, reso, fs);
 
         float f0 = filterL.tick(s0); // --- left filtered
         float f1 = filterR.tick(s1); // --- right filtered

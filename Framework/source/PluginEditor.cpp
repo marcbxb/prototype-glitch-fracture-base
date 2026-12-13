@@ -259,7 +259,7 @@ void PluginEditor::setParameters(MiniPlugin::Parameters* pparams) {
             pSlider->addListener (this);
             pSlider->setRange (parameter.min, parameter.max, 0.001);
             pSlider->setColour(juce::Slider::thumbColourId, parameter.type == DSP::Parameter::METER ? Colour(255,255,255) : Colour(255,255,255));
-            pSlider->setColour(juce::Slider::rotarySliderFillColourId, Colour(255,255,255));
+            pSlider->setColour(juce::Slider::rotarySliderFillColourId, Colour(0xFF3D9BFF)); //blue
             pSlider->setDoubleClickReturnValue(true, parameter.initial);
             pSlider->setValue (static_cast<float> (parameter), dontSendNotification);
             
@@ -269,7 +269,7 @@ void PluginEditor::setParameters(MiniPlugin::Parameters* pparams) {
             labels[c]->attachToComponent(components[c], false);
             if(parameter.type == DSP::Parameter::WHEEL){
                 labels[c]->setFont (FontOptions (13.0f, Font::bold));
-                labels[c]->setColour(Label::textColourId, Colour(128,128,128));
+                labels[c]->setColour(Label::textColourId, Colour(220,220,220)); // light grey
             }else{
                 labels[c]->setFont (FontOptions (13.0f));
             }
@@ -299,7 +299,7 @@ void PluginEditor::setParameters(MiniPlugin::Parameters* pparams) {
             for(unsigned int i=0; /*i<8 &&*/ i<nbOptions; i++)
                 pList->addItem(parameter.options[i].c_str(), i+1);
             pList->addListener (this);
-            pList->setColour(ComboBox::buttonColourId, Colour(192,192,192));
+            pList->setColour(ComboBox::buttonColourId, Colour(0xFF3D9BFF)); // blue
             pList->setSelectedId (juce::roundToInt (static_cast<float> (parameter)) + 1,
                                   dontSendNotification);
             
@@ -383,7 +383,7 @@ void PluginEditor::paint (juce::Graphics& g)
     g.setColour (juce::Colours::white);
     g.setFont (16.0f);
 
-    g.setColour(Colour(116,116,116));
+    g.setColour(Colour(0xFF0A0A0A)); // near-black background
     g.fillAll();
     
     if (parameters) {
@@ -393,7 +393,7 @@ void PluginEditor::paint (juce::Graphics& g)
             juce::Rectangle<float> bounds = group_bounds[grp].toFloat();// ((float)group.size.x, (float)group.size.y, (float)group.size.width, (float)group.size.height);
             if (bounds.getWidth() <= 0)
                 continue;
-            g.setColour(Colour(0xFF666666));
+            g.setColour(Colour(0xFF0A0A0A)); // black title strip
             g.fillRoundedRectangle(bounds, 3.f);
 
             g.setColour(Colours::white.withAlpha(0.8f));
@@ -402,10 +402,23 @@ void PluginEditor::paint (juce::Graphics& g)
 
             bounds.setTop(bounds.getY() + 15.f);
             bounds.reduce(1.f, 1.f);
-            g.setColour(Colours::white.withAlpha(0.5f));
+            g.setColour(Colour(0xFF222222)); // dark grey panel 
             g.fillRoundedRectangle(bounds, 3.f);
         }
     }
+    // --- Logo: Bottom-right corner ---
+    g.setColour(Colour(0xFF3D9BFF)); // Same colour as the knobs
+    g.setFont(FontOptions(22.f, Font::bold));
+    g.drawText("GlitchX", juce::Rectangle<float>(400.f, 195.f, 74.f, 30.f),
+        Justification::centred, false);
+    g.setColour(Colours::white.withAlpha(0.6f)); //soft white
+    g.setFont(FontOptions(11.f, Font::plain));
+    g.drawText("C++", juce::Rectangle<float>(400.f, 225.f, 74.f, 16.f),
+        Justification::centred, false);
+    g.setColour(juce::Colours::white.withAlpha(0.4f));
+    g.setFont(FontOptions(10.f, Font::italic));
+    g.drawText("by Marcus & Alec:", juce::Rectangle<float>(400.f, 241.f, 74.f, 14.f),
+        Justification::centred, false);
 
 }
 

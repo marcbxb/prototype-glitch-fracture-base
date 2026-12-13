@@ -38,8 +38,9 @@ private:
     float echoL[kMax] = {};  // the left echo's memory
     float echoR[kMax] = {}; // the right echo's memory
     int writeIndex = 0; // where we write next
-    LPF filterL; // low pass filter for left channel
-    LPF filterR; // low pass filter for right channel
+    ResoFilter filterL; // low pass filter for left channel
+    ResoFilter filterR; // low pass filter for right channel
+
     //--- Alec: Slice buffer memory ---
 
     static const int sliceBufferSize = 96000;
