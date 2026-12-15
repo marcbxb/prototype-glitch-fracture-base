@@ -22,7 +22,7 @@ juce_add_plugin(${MYEFFECT_TARGET}
     PLUGIN_MANUFACTURER_CODE NAFX
     PLUGIN_CODE P001
     FORMATS ${MYEFFECT_FORMATS}
-    PRODUCT_NAME "MyEffect")
+    PRODUCT_NAME "Glitch X")
 
 # The supplied VS/Xcode projects compile PluginProcessor.cpp directly. It
 # includes the two effect .cpp files so every supported IDE uses precisely
@@ -55,7 +55,7 @@ target_compile_definitions(${MYEFFECT_TARGET}
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
-    PRODUCT_NAME_WITHOUT_VERSION="MyEffect")
+    PRODUCT_NAME_WITHOUT_VERSION="Glitch X")
 
 target_link_libraries(${MYEFFECT_TARGET}
     PRIVATE

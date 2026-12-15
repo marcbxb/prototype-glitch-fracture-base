@@ -141,6 +141,17 @@ void MyEffect::process(const float** inputBuffers, float** outputBuffers, int nu
         {
             s0 = capturedSliceLeft[playbackPosition];
             s1 = capturedSliceRight[playbackPosition];
+            //--- Slice fade featured by Marcus / soften the loop point to stop clicks ----
+            int fadeLen = (int)(0.002f * fs); // 2 ms of samples
+            if (fadeLen > sliceLenghtInSamples / 2) fadeLen = sliceLenghtInSamples / 2;
+            if (fadeLen > 1) fadeLen = 1; // we dont divede by 0
+            float fadeIn = (float)playbackPosition / fadeLen;
+            float fadeout = (float)(sliceLenghtInSamples - 1 - playbackPosition) / fadeLen; // 0 -> 1at the start
+            float fade = fminf(1.0f, fminf(fadeIn, fadeout)); // smalles of the three
+            s0 *= fade;
+            s1 *= fade;
+
+
             playbackPosition++;
             if (playbackPosition >= sliceLenghtInSamples)
             {
