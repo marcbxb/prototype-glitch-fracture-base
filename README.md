@@ -132,25 +132,25 @@ The included `Tests/drumpattern.wav` file can be used for rhythmic testing.
 
 ## Development Roadmap
 
-- [ ] Implement stereo capture buffer
-- [ ] Implement sample repetition
-- [ ] Add Capture and Slice Length controls
-- [ ] Implement Dry/Wet mixing
-- [ ] Implement stereo low-pass filter
-- [ ] Implement stereo echo
-- [ ] Integrate DSP components
-- [ ] Test and debug the standalone application
-- [ ] Test plugin in a compatible audio host
-- [ ] Complete project documentation
+- [x] Implement stereo capture buffer
+- [x] Implement sample repetition
+- [x] Add Capture and Slice Length controls
+- [x] Implement Dry/Wet mixing
+- [x] Implement stereo low-pass filter
+- [x] Implement stereo echo
+- [x] Integrate DSP components
+- [x] Test and debug the standalone application
+- [x] Test plugin in a compatible audio host
+- [x] Complete project documentation
 
 ## Potential Future Improvements
 
-- LFO modulation
-- Slice boundary smoothing
+- LFO modulation - made it x 
+- Slice boundary smoothing - made it x
 - Multi-tap delay
 - Ping-pong delay
 - Feedback control
-- Distortion and saturation
+- Distortion and saturation - made it x
 
 These features are optional extensions beyond the initial project scope.
 
