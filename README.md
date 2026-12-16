@@ -1,181 +1,112 @@
-prototype-glitch-fracture-base
-made by: Marcus Morais(marcbxb,marcbmorais) / Alec Munteanu(jagsh3mash)
-# prototype-glitch-fracture-base
+<h1 align="center">🎛️ Prototype Glitch Fracture</h1>
+<p align="center"><b>A stereo glitch multi-effect plugin built in C++</b></p>
 
-## Project Overview
+<p align="center">
+  <img src="https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=cplusplus&logoColor=white" />
+  <img src="https://img.shields.io/badge/JUCE-8DC63F?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Klang_DSP-111111?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/VST3-CC0000?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/AU-999999?style=for-the-badge&logo=apple&logoColor=white" />
+  <img src="https://img.shields.io/badge/CMake-064F8C?style=for-the-badge&logo=cmake&logoColor=white" />
+</p>
 
-Prototype Glitch Fracture Base is a stereo audio effect developed as part of an Audio Software Engineering group project.
+<p align="center">
+  Made by <a href="https://github.com/marcbxb"><b>Marcus Morais</b></a> & <a href="https://github.com/jagsh3mash"><b>Alec Munteanu</b></a><br/>
+  Audio Software Engineering · Pointblank Music School
+</p>
 
-Built using the course's Klang/JUCE MyEffect template, the project explores digital signal processing (DSP) through audio buffering, sample repetition, filtering and delay.
+---
 
-The project takes inspiration from [Glitchmachines Fracture](https://glitchmachines.com/products/fracture/), focusing on developing an original glitch audio effect using DSP techniques covered throughout the course.
+## 🎧 What it does
 
-## Project Objectives
+It captures a slice of incoming audio, **repeats it as a stutter**, then runs it through a **modulated filter**, **saturation** and **echo** before blending it back with the dry signal.
 
-The main objective is to capture a short section of incoming audio, repeat it and blend the processed signal with the original audio.
+Inspired by [Glitchmachines Fracture](https://glitchmachines.com/products/fracture/), with an original implementation built on DSP techniques from the course.
 
-The secondary objective is to manipulate the captured audio using a low-pass filter and echo, creating rhythmic and experimental glitch effects.
+<img width="361" height="275" alt="Glitch X" src="https://github.com/user-attachments/assets/42158f94-dc61-4dcf-8af0-9e006b294251" />
 
-## Planned Features
+-->
 
-- Stereo audio processing
-- Audio capture buffer
-- Adjustable slice length
-- Sample repetition and looping
-- Dry/Wet mixing
-- Low-pass filtering
-- Adjustable filter cutoff
-- Single-tap stereo echo
-- Adjustable echo time and level
-- Real-time audio analysis
+## 🔀 Signal flow
 
-## Signal Flow
+```
+Stereo In ─┬─► Capture Buffer ─► Slice Repeat ─► Filter (LFO) ─► Drive ─► Echo ─┐
+           │                                                                    ├─► Dry/Wet ─► Stereo Out
+           └────────────────────────────── Dry ─────────────────────────────────┘
+```
 
-**Stereo Input → Capture Buffer → Slice Repetition → Low-Pass Filter → Echo → Dry/Wet Mix → Stereo Output**
+## 🎚️ Controls
 
-The original dry signal is routed directly to the Dry/Wet mixing stage.
+| Section | Control | Range | Built by |
+|---|---|---|---|
+| **Glitch** | Slice Length | 0.05 – 1 s | Alec |
+| | Repeats | 1 – 16 | Alec |
+| | Dry/Wet | 0 – 100% | Alec |
+| **Filter** | Cutoff | 20 Hz – 20 kHz | Marcus |
+| | Type | Low-Pass / High-Pass / Band-Pass | Marcus |
+| | Resonance | 0.707 – 5 | Marcus |
+| **Modulation** | LFO Rate | 0.05 – 10 Hz | Marcus |
+| | LFO Depth | 0 – 0.9 | Marcus |
+| **Distortion** | Drive (tanh soft clip) | 1 – 10 | Marcus |
+| **Echo** | Echo Time | 0.01 – 1 s | Marcus |
+| | Echo Level | 0 – 1 | Marcus |
 
-## Development Responsibilities
+## 💾 Presets
 
-### Developer 1: Buffer and Signal Processing
+- **Clean**: subtle repeats with an open filter
+- **Dark Echo**: low cutoff, resonant sweep, long echo, warm drive
+- **Stutter**: short slices, fully wet, fast LFO, heavy drive
 
-- Stereo audio capture
-- Sample storage and playback
-- Slice length control
-- Capture control
-- Dry/Wet mixing
-- Stereo alignment
-- Buffer testing and integration
+## 🛠️ Build it
 
-### Developer 2: Filter and Echo
+**Requirements:** CMake 3.25+ and Ninja (on macOS you also need Xcode)
 
-- Stereo low-pass filter
-- Filter cutoff control
-- Single-tap stereo echo
-- Echo time and level controls
-- Filter and echo integration
-- Sample rate and audio testing
-
-Both developers are responsible for integration, testing, documentation and the final project submission.
-
-## Development Framework
-
-The project uses MyEffect, a DSP development and prototyping platform for building audio effects as standalone applications, VST3 plugins and, on macOS, Audio Units.
-
-MyEffect provides a compact audio-plugin template, allowing development to concentrate on audio and signal processing rather than repeatedly implementing device, host, interface and plugin-format boilerplate.
-
-The recommended starting point is the four files in `Source`.
-
-The `Framework` layer handles JUCE integration, parameter controls, test-file playback, audio devices and live analysis.
-
-The complete framework implementation is included and may be inspected, extended or replaced when additional functionality is required.
-
-## Project Structure
-
-| Directory / File | Purpose |
-|---|---|
-| `Source/` | Main effect implementation |
-| `Source/EffectPlugin.h` | Persistent DSP state and declarations |
-| `Source/EffectPlugin.cpp` | Audio processing and parameters |
-| `Framework/` | JUCE integration and supporting functionality |
-| `Projects/` | IDE project and workspace files |
-| `Tests/` | Audio files for testing |
-| `Build/` | Generated binaries and intermediate files |
-
-## Open the Project
-
-- Visual Studio: `Projects/MyEffect.sln`
-- Xcode: `Projects/MyEffect.xcodeproj`
-- Visual Studio Code: `Projects/MyEffect.code-workspace`
-
-The VS Code workspace uses `CMakePresets.json`.
-
-Install CMake 3.25 or newer and Ninja. On macOS, also install Xcode and select it with `xcode-select`.
-
-The presets use Ninja Multi-Config so Debug and Release share a build tree and the requested configuration is respected on every platform.
-
-From a terminal:
-
-```text
+```bash
 cmake --preset development
-cmake --build --preset development-debug
 cmake --build --preset development-release
 ```
 
-If `Build/CMake` was configured with another generator, delete that generated directory and configure again. JUCE also caches its helper generator.
+Or open a project file directly:
+- **Visual Studio:** `Projects/MyEffect.sln`
+- **Xcode:** `Projects/MyEffect.xcodeproj`
+- **VS Code:** `Projects/MyEffect.code-workspace`
 
-On macOS, the standalone app, VST3 and AU bundles are written to `Build/Products/Debug` or `Build/Products/Release`. VST3 bundles are located in the `VST3` subdirectory.
+Builds go to `Build/Products/Release` (Standalone, VST3 and AU on macOS). To do a clean rebuild, delete `Build/`.
 
-All generated binaries and intermediate files belong under `Build`. It is safe to close the IDE and delete that directory to force a clean build.
+## 🧪 Test it
 
-## Test and Analyse the Effect
+1. Run the **Standalone** target.
+2. In the bottom toolbar, pick a file from `Tests/` (try `drumpattern.wav` 🥁).
+3. Watch the result on the oscilloscope, spectrum or sonogram.
+4. Load the VST3 into your DAW.
 
-Run the Standalone target.
+## 📁 Project structure
 
-Its lower toolbar selects audio from `Tests` and provides playback, bypass and audio-device controls.
+| Path | What's inside |
+|---|---|
+| `Source/EffectPlugin.cpp` | DSP processing, parameters and presets |
+| `Source/EffectPlugin.h` | DSP state (buffers, filters, LFO phase) |
+| `Framework/` | JUCE / Klang integration (course-provided) |
+| `Projects/` | IDE project files |
+| `Tests/` | Test audio files |
 
-The analysis panel displays the processed output as an oscilloscope, spectrum or sonogram.
+## 🗺️ Roadmap
 
-The same DSP code can then be built as VST3 or AU for testing in a host.
+- [x] Stereo capture buffer and slice repetition
+- [x] Dry/Wet mix
+- [x] Multi-mode resonant filter (LP / HP / BP)
+- [x] Stereo echo
+- [x] LFO filter modulation
+- [x] Soft-clip distortion
+- [x] Slice boundary smoothing
+- [x] Presets
+- [ ] Echo feedback control
+- [ ] Ping-pong / multi-tap delay
+- [ ] Custom UI
 
-### Testing Objectives
+## 📚 Credits
 
-- Verify audio capture and sample repetition.
-- Check playback across multiple processing blocks.
-- Ensure left and right channels remain aligned.
-- Test the Dry/Wet control at 0% and 100%.
-- Verify the low-pass filter response.
-- Test echo timing at 44.1 kHz and 48 kHz.
-- Identify unwanted clicks, distortion and processing errors.
+- Built on the course-provided **MyEffect** template (JUCE + Klang DSP)
+- Inspired by [Glitchmachines Fracture](https://glitchmachines.com/products/fracture/)
 
-The included `Tests/drumpattern.wav` file can be used for rhythmic testing.
-
-## Development Roadmap
-
-- [x] Implement stereo capture buffer
-- [x] Implement sample repetition
-- [x] Add Capture and Slice Length controls
-- [x] Implement Dry/Wet mixing
-- [x] Implement stereo low-pass filter
-- [x] Implement stereo echo
-- [x] Integrate DSP components
-- [x] Test and debug the standalone application
-- [x] Test plugin in a compatible audio host
-- [x] Complete project documentation
-
-## Potential Future Improvements
-
-- LFO modulation - made it x 
-- Slice boundary smoothing - made it x
-- Multi-tap delay
-- Ping-pong delay
-- Feedback control
-- Distortion and saturation - made it x
-
-These features are optional extensions beyond the initial project scope.
-
-## Technologies
-
-- C++
-- JUCE
-- Klang DSP
-- CMake
-- Ninja
-- VST3
-- Audio Units
-
-## References
-
-- [Glitchmachines Fracture](https://glitchmachines.com/products/fracture/)
-- [JUCE Framework](https://juce.com/)
-- Course-provided MyEffect template
-- Course-provided Klang DSP examples
-
-## Project Status
-
-**Academic project | Prototype | In development**
-
-Developed for educational purposes as part of an Audio Software Engineering course.
-
-The project is an independent educational implementation inspired by glitch audio processing techniques and is not affiliated with Glitchmachines.
-
+> 🎓 This is an academic prototype made for the Audio Software Engineering course. It isn't affiliated with Glitchmachines.
